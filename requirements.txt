@@ -9,6 +9,11 @@ pandas
 scikit-learn
 pillow
 
+# ----- Explainability (XAI) -----
+captum>=0.7.0            # for Integrated Gradients + SmoothGrad
+pytorch-grad-cam>=1.4.8  # for Grad-CAM (or implement manually)
+opencv-python>=4.8       # for heatmap overlays
+
 # ----- For Augmentation -----
 albumentations
 

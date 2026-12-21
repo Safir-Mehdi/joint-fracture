@@ -29,7 +29,8 @@ class JointFractureDataset(Dataset):
         transform (callable, optional): transform pipeline (built in preprocessing.py / augmentation.py)
     """
     # Class-id -> human-readable name
-    CLASS_NAMES ={0: "fractured", 1: "normal"}
+    # CLASS_NAMES = {0: "fractured", 1: "normal"}   # <- ❌ WAS WRONG
+    CLASS_NAMES = {0: "normal", 1: "fractured"}     # <- ✅ FIXED
     def __init__(self, root: str | Path, transform=None):
         root = Path(root)
         if not root.exists():

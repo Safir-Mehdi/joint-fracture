@@ -19,9 +19,11 @@ bone-fracture-detection/
 │   │   ├── vit_b16.yaml
 │   │   └── yolov8.yaml
 │   └── training/
-│       ├── default_train.yaml
-│       └── hyperparameter_search.yaml
-│
+│   │   ├── default_train.yaml
+│   │   └── hyperparameter_search.yaml
+│   └── xai/                              # NEW
+│       └── default_xai.yaml              # Grad-CAM / SmoothGrad / IG params
+│           
 ├── data/
 │   ├── raw/                          # Original dataset (gitignored)
 │   │   ├── train/
@@ -74,7 +76,11 @@ bone-fracture-detection/
 │   ├── inference/
 │   │   ├── __init__.py
 │   │   ├── predictor.py              # Single-image / batch inference
-│   │   └── gradcam.py                # Explainability (Grad-CAM heatmaps)
+│   │   ├── gradcam.py                # Explainability (Grad-CAM heatmaps)
+│   │   ├── smoothgrad.py             # SmoothGrad saliency maps
+│   │   ├── integrated_gradients.py   # Integrated Gradients attribution
+│   │   ├── explainer.py              # Unified API — wraps all 3 XAI methods
+│   │   └── visualization.py          # Overlay heatmaps on original X-rays
 │   │
 │   └── utils/
 │       ├── __init__.py
@@ -96,6 +102,7 @@ bone-fracture-detection/
 │   ├── compare_models.py             # Generate comparison report
 │   ├── hyperparameter_search.py      # Optuna / grid search
 │   ├── predict.py                    # Run inference on new images
+│   ├── explain.py                    # Run XAI on new images → save heatmaps
 │   └── export_model.py               # Export to ONNX / TorchScript
 │
 ├── notebooks/                        # Exploration & analysis
@@ -103,7 +110,8 @@ bone-fracture-detection/
 │   ├── 02_preprocessing_check.ipynb
 │   ├── 03_model_training_demo.ipynb
 │   ├── 04_results_comparison.ipynb
-│   └── 05_visualization_gradcam.ipynb
+│   │── 05_visualization_gradcam.ipynb
+│   │── 06_xai_comparison.ipynb
 │   └── smoke_tests.ipynb
 │
 ├── experiments/                      # Training runs (gitignored)
@@ -121,9 +129,20 @@ bone-fracture-detection/
 │   │   ├── accuracy_bar.png
 │   │   ├── confusion_matrices.png
 │   │   ├── roc_curves.png
-│   │   └── training_curves.png
-│   └── reports/
-│       └── final_report.pdf
+│   │   ├── training_curves.png
+│   │   └── explanations/                      # NEW — XAI figures
+│   │   │   ├── gradcam/
+│   │   │   │   ├── cnn_baseline.png
+│   │   │   │   ├── resnet50.png
+│   │   │   │   └── ...
+│   │   │   ├── smoothgrad/
+│   │   │   │   └── ...
+│   │   │   ├── integrated_gradients/
+│   │   │   │   └── ...
+│   │   │   └── comparison/                    # Side-by-side across methods
+│   │   │       └── resnet50_all_methods.png
+│   │   └── reports/
+│   │       └── final_report.pdf
 │
 ├── tests/                            # Unit tests
 │   ├── __init__.py
@@ -134,6 +153,9 @@ bone-fracture-detection/
 │   ├── test_preprocessing.py
 │   ├── test_models.py
 │   ├── test_metrics.py
+│   ├── test_gradcam.py              # NEW
+│   ├── test_smoothgrad.py           # NEW
+│   │── test_integrated_gradients.py # NEW
 │   └── test_training.py
 ├── weights/                          # 🆕 Final trained model weights (gitignored, kept locally)
 │   ├── README.md                     # Explains purpose + how to obtain weights
@@ -145,4 +167,5 @@ bone-fracture-detection/
     ├── architecture.md
     ├── dataset_description.md
     ├── experiment_protocol.md
-    └── results_summary.md
+    ├── results_summary.md
+    └── xai_methods.md

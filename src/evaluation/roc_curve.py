@@ -53,7 +53,7 @@ def plot_single_curves(
     y_prob: list[float],
     model_name: str,
     save_path: Path,
-    positive_class: int = 0,
+    positive_class: int = 1,        # ❌ WRONG — 0 -> 1
 ):
     """
     Plot ROC + PR curves side by side for a single model.
@@ -105,7 +105,7 @@ def plot_single_curves(
 def plot_all_curves(
     experiments_dir: str | Path = "experiments",
     results_dir: str | Path = "results",
-    positive_class: int = 0,
+    positive_class: int = 1,        # ❌ WRONG — 0 -> 1
 ):
     """
     Scan experiments/, generate:

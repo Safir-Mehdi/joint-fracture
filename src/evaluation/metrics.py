@@ -2,8 +2,8 @@
 Classification metrics for fracture detection.
 
 Convention:
-    Class 0 = fractured  (POSITIVE — clinical priority)
-    Class 1 = normal     (negative)
+    Class 1 = fractured  (POSITIVE — clinical priority)
+    Class 0 = normal     (negative)
 
 Usage:
     from src.evaluation.metrics import compute_metrics
@@ -13,6 +13,7 @@ Usage:
 """
 
 import numpy as np
+# from src.data.dataset import JointFractureDataset     # (No Need) it's pure math/stats module. Importing this class creating 'circular import'
 from sklearn.metrics import (
     accuracy_score,
     confusion_matrix,
@@ -23,8 +24,12 @@ from sklearn.metrics import (
 )
 
 # ── Class convention ───────────────────────────────────────
-POSITIVE_CLASS = 0         # fractured
-CLASS_NAMES = {0: "fractured", 1: "normal"}
+# POSITIVE_CLASS = 0         # fractured (BEFORE, WAS WRONG)
+POSITIVE_CLASS = 1          # ← FIXED (fractured = class 1 now)
+# CLASS_NAMES = {0: "fractured", 1: "normal"}          # <- ❌ WAS WRONG
+# CLASS_NAMES = JointFractureDataset.CLASS_NAMES       # (No Need)
+CLASS_NAMES = {0: "normal", 1: "fractured"}            # <- ✅ FIXED
+
 
 
 def compute_metrics(
@@ -40,7 +45,7 @@ def compute_metrics(
         y_true:         (N,) ground-truth labels {0, 1}
         y_pred:         (N,) predicted labels    {0, 1}
         y_prob:         (N,) probability of the POSITIVE class (fractured)
-        positive_class: which class is "positive" — default 0 (fractured)
+        positive_class: which class is "positive" — default 0 -> 1 (fractured)
 
     Returns:
         Flat dict with 18 keys (all rounded to 4 decimals).
@@ -83,7 +88,7 @@ def compute_metrics(
     # ── Confusion matrix ───────────────────────────────────
     cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
     # cm[i, j] = # samples with true=i, pred=j
-    # With positive_class=0:
+    # With positive_class=0 -> 1:
     #   TP = cm[0, 0]  (true fractured, pred fractured)
     #   FN = cm[0, 1]  (true fractured, pred normal)
     #   FP = cm[1, 0]  (true normal,    pred fractured)
@@ -115,18 +120,22 @@ def compute_metrics(
         "precision": round(float(prec_macro), 4),
         "recall": round(float(rec_macro), 4),
         "f1": round(float(f1_macro), 4),
+
         # Per-class
-        "precision_fractured": round(float(prec_per[0]), 4),
-        "precision_normal": round(float(prec_per[1]), 4),
-        "recall_fractured": round(float(rec_per[0]), 4),
-        "recall_normal": round(float(rec_per[1]), 4),
-        "f1_fractured": round(float(f1_per[0]), 4),
-        "f1_normal": round(float(f1_per[1]), 4),
+        "precision_normal": round(float(prec_per[0]), 4),       # FIXED precision_fractured -> precision_normal
+        "precision_fractured": round(float(prec_per[1]), 4),    # FIXED precision_normal -> precision_fractured
+        "recall_normal": round(float(rec_per[0]), 4),           # FIXED recall_fractured -> recall_normal
+        "recall_fractured": round(float(rec_per[1]), 4),        # FIXED recall_normal -> recall_fractured
+        "f1_normal": round(float(f1_per[0]), 4),                # FIXED f1_fractured -> f1_normal
+        "f1_fractured": round(float(f1_per[1]), 4),             # FIXED f1_normal -> f1_fractured
+
         # Threshold-independent
         "auc": round(float(auc), 4),
+
         # Medical-critical
         "sensitivity": round(float(sensitivity), 4),
         "specificity": round(float(specificity), 4),
+
         # Confusion matrix
         "tn": tn,
         "fp": fp,

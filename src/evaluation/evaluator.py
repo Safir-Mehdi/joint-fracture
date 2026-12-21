@@ -40,7 +40,7 @@ class Evaluator:
         model:       nn.Module (already built, no checkpoint loaded)
         test_loader: DataLoader for the test set
         device:      "cuda" | "cpu"
-        pos_class:   positive class for sensitivity (default 0 = fractured)
+        pos_class:   positive class for sensitivity (default 1 = fractured)     # ❌ WRONG default = 0 -> 1
     """
 
     def __init__(
@@ -48,7 +48,7 @@ class Evaluator:
         model: nn.Module,
         test_loader: DataLoader,
         device: str = "cuda",
-        pos_class: int = 0,
+        pos_class: int = 1,         # ❌ WRONG pos_class = 0 -> 1
     ):
         self.model = model.to(device)
         self.test_loader = test_loader
@@ -85,7 +85,7 @@ class Evaluator:
 
             all_targets.extend(labels.cpu().numpy().tolist())
             all_preds.extend(preds.cpu().numpy().tolist())
-            # y_prob = probability of the POSITIVE class (fractured = class 0)
+            # y_prob = probability of the POSITIVE class (fractured = class 1)
             all_probs.extend(probs[:, self.pos_class].cpu().numpy().tolist())
             total += labels.size(0)
 
@@ -192,7 +192,7 @@ def evaluate_run(
     logger.info(f"  Test samples: {len(test_loader.dataset)}")
 
     # ── 6. Evaluate ──
-    evaluator = Evaluator(model, test_loader, device=device, pos_class=0)
+    evaluator = Evaluator(model, test_loader, device=device, pos_class=1)   # before pos_class=0, now it's Fixed
     metrics = evaluator.evaluate()
 
     # ── 7. Save ──

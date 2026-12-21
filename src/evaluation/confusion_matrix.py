@@ -23,9 +23,11 @@ import numpy as np
 from sklearn.metrics import confusion_matrix
 
 from src.utils.file_io import ensure_dir, load_yaml
+from src.data.dataset import JointFractureDataset 
 from src.utils.logger import get_logger
 
-CLASS_NAMES = ["Fractured", "Normal"]
+# CLASS_NAMES = ["Fractured", "Normal"]     # ❌ WRANG ["Fractured", "Normal"] -> ["Normal", "Fractured"]
+CLASS_NAMES = [JointFractureDataset.CLASS_NAMES[i].capitalize() for i in sorted(JointFractureDataset.CLASS_NAMES)]
 COLORS = {0: "crimson", 1: "seagreen"}
 
 # ═══════════════════════════════════════════════════════════════

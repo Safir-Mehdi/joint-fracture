@@ -1,0 +1,38 @@
+# ============================================================
+# XAI (Explainability) Configuration
+# Used by src/inference/explainer.py, scripts/explain.py
+# ============================================================
+
+# ── Default method when none specified ──────────────────────
+default_method: gradcam       # "gradcam" | "smoothgrad" | "integrated_gradients"
+
+# ── Grad-CAM ────────────────────────────────────────────────
+gradcam:
+  target_layer: "auto"        # "auto" = last conv layer of the model Or specify manually: e.g. "backbone.layer4"
+  colormap: "jet"             # matplotlib colormap: "jet" | "viridis" | "hot" | "inferno"
+  alpha: 0.5                  # overlay transparency (0=full heatmap, 1=full original)
+
+# ── SmoothGrad ──────────────────────────────────────────────
+smoothgrad:
+  n_samples: 50               # number of noisy copies to average
+                              # higher = smoother, slower (25–100 typical)
+  stdev: 0.10                 # noise standard deviation (fraction of pixel range) 0.05–0.20 typical for X-rays
+  magnitude: true             # if True, take absolute value per channel and sum gives a single saliency map (better for visualization)
+
+# ── Integrated Gradients ────────────────────────────────────
+integrated_gradients:
+  n_steps: 50                 # integration steps (higher = more accurate, slower)
+                              # 20–100 typical
+  baseline: "zero"            # "zero" = all-black baseline
+                              # "mean" = mean image of training set
+                              # "blur" = blurred version of input
+  internal_batch_size: 8      # batch size for gradient computation (memory control)
+
+# ── Visualization ───────────────────────────────────────────
+visualization:
+  figsize: [12, 4]            # (width, height) for side-by-side plots
+  dpi: 150                    # PNG resolution
+  show_colorbar: true         # add color scale bar
+  show_original: true         # include original X-ray alongside heatmap
+  show_overlay: true          # include overlay (heatmap + original)
+  save_overlay: true          # save the overlay-only image (no axes, no title)
