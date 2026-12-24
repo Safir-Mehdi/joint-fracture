@@ -36,6 +36,12 @@ class GradCAM:
         self.model = model.to(device).eval()
         self.device = device
 
+        # ── FIX: disable in-place ReLU for backward hooks ──
+        for module in self.model.modules():
+            if isinstance(module, nn.ReLU):
+                module.inplace = False
+
+
         # Resolve target layer
         if target_layer == "auto":
             self.target_layer = self._find_last_conv(model)
