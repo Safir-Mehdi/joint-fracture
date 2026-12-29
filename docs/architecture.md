@@ -10,6 +10,8 @@ bone-fracture-detection/
 ├── configs/                          # Configuration files
 │   ├── __init__.py
 │   ├── base_config.yaml              # Common settings
+│   ├── dashboard/
+│   │   └── default_dashboard.yaml      # 🆕 (optional) dashboard settings
 │   ├── models/
 │   │   ├── cnn_baseline.yaml
 │   │   ├── resnet50.yaml
@@ -31,6 +33,23 @@ bone-fracture-detection/
 │   │   └── test/
 │   ├── processed/                    # Preprocessed data
 │   └── README.md                     # Dataset documentation
+│
+├── dashboard/                          # 🆕 Dashboard package
+│   ├── __init__.py
+│   ├── app.py                          # Shiny app assembly (UI + server)
+│   ├── data_loader.py                  # Loads metrics from experiments/
+│   ├── components/                     # Each UI component
+│   │   ├── __init__.py
+│   │   ├── leaderboard.py              # Sortable table of all models
+│   │   ├── bar_charts.py               # F1 / Sens-Spec bar charts
+│   │   ├── training_curves.py          # Loss + F1 curves per model
+│   │   ├── confusion_matrix.py         # Confusion matrix heatmap
+│   │   ├── roc_curves.py               # Overlaid ROC curves
+│   │   ├── pr_curves.py                # Overlaid PR curves
+│   │   ├── efficiency.py               # Params vs F1 scatter
+│   │   └── xai_gallery.py              # Grad-CAM / SmoothGrad thumbnails
+│   ├── styles.py                       # Shared styling (colors, notifications)
+│   └── assets/                         # Static files (optional)
 │
 ├── src/
 │   ├── __init__.py
@@ -94,6 +113,7 @@ bone-fracture-detection/
 │       └── file_io.py
 │
 ├── scripts/                          # Entry-point scripts
+├── dashboard.py                      # 🆕 Thin launcher
 │   ├── prepare_data.py               # Preprocess & build splits
 │   ├── model_summary.py
 │   ├── train.py                      # Train a single model

@@ -63,8 +63,30 @@ def _load_run(run_dir: Path) -> dict | None:
     """
 
     config_path = run_dir / "config.yaml"
-    val_path = run_dir / "metrics.json"
+    val_path = run_dir / "metrics_val.json"
     test_path = run_dir / "metrics_test.json"
 
     if not config_path.exists() or not val_path.exists():
         return None
+
+    try:
+        cfg = load_yaml(config_path)
+        model_name = cfg.get("model", {}).get("name", "unknown")
+        val = json.loads(val_path.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"  ⚠️  Skipping {run_dir.name} — load error: {e}")
+        return None
+
+    test = None
+    if test_path.exists():
+        try:
+            test = json.loads(test_path.read_text(encoding="utf-8"))
+        except Exception:
+            test = None
+
+    return {
+        "run_id": run_dir.name,
+        "model_name": model_name,
+        "val": val,
+        "test": test,
+    }

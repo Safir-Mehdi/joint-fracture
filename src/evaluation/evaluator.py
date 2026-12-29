@@ -115,6 +115,7 @@ def evaluate_run(
     checkpoint_name: str = "best.pth",
     test_data_dir: str = "data/raw/test",
     save: bool = True,
+    output_prefix: str = "test",
 ) -> dict:
     """
     Evaluate a completed run in one call.
@@ -198,13 +199,13 @@ def evaluate_run(
     # ── 7. Save ──
     if save:
         # For metrics
-        out_path = run_dir / "metrics_test.json"
+        out_path = run_dir / f"metrics_{output_prefix}.json"
         save_json(metrics, out_path)
         logger.info(f"  Saved: {out_path}")
 
         # For predicted values  
-        save_json(evaluator.predictions, run_dir / "predictions_test.json")
-        logger.info(f"  Saved predictions: {run_dir / 'predictions_test.json'}")
+        save_json(evaluator.predictions, run_dir / f"predictions_{output_prefix}.json")
+        logger.info(f"  Saved predictions: {run_dir / f'predictions_{output_prefix}.json'}")
 
     # ── 8. Log summary ──
     logger.info("-" * 60)

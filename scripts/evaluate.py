@@ -60,7 +60,14 @@ def parse_args() -> argparse.Namespace:
         "--all", action="store_true",
         help="Evaluate every run in experiments/ that hasn't been evaluated yet",
     )
-
+    # ── Split — the ONE flag that controls everything ──
+    parser.add_argument(
+        "--split", type=str, default="test",
+        choices=["test", "val"],
+        help="Which split to evaluate. Controls both data dir "
+             "(data/raw/<split>) and output prefix "
+             "(metrics_<split>.json, predictions_<split>.json).",
+    )
     parser.add_argument(
         "--experiments-dir", type=str, default="experiments",
         help="Folder containing run_*/ subfolders (used with --all)",
@@ -73,10 +80,10 @@ def parse_args() -> argparse.Namespace:
         "--checkpoint", type=str, default="best.pth",
         help="Checkpoint filename in <run_dir>/checkpoints/",
     )
-    parser.add_argument(
-        "--test-dir", type=str, default="data/raw/test",
-        help="Path to the test set folder",
-    )
+    # parser.add_argument(
+    #     "--test-dir", type=str, default="data/raw/test",
+    #     help="Path to the test set folder",
+    # )
     parser.add_argument(
         "--force", action="store_true",
         help="Re-evaluate even if metrics_test.json already exists",
@@ -90,11 +97,11 @@ def parse_args() -> argparse.Namespace:
 # ═══════════════════════════════════════════════════════════════
 # Helpers
 # ═══════════════════════════════════════════════════════════════
-def _is_already_evaluated(run_dir: Path) -> bool:
+def _is_already_evaluated(run_dir: Path, split:str = "test") -> bool:
     """A run is 'already evaluated' if both metrics_test.json and predictions_test.json exist."""
     return (
-        (run_dir / "metrics_test.json").exists()
-        and (run_dir / "predictions_test.json").exists()
+        (run_dir / f"metrics_{split}.json").exists()
+        and (run_dir / f"predictions_{split}.json").exists()
     )
 
 def _collect_runs(args) -> list[Path]:
@@ -129,6 +136,8 @@ def main() -> int:
     run_dirs = _collect_runs(args)
 
     # ── 2. Set up batch log ──
+    # Derive data dir from split (Fixed)
+    data_dir = f"data/raw/{args.split}"
     batch_log_dir = Path(args.experiments_dir) / "evaluation_runs"
     ensure_dir(batch_log_dir)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -145,11 +154,13 @@ def main() -> int:
     mode_name = "single run" if args.run_dir else "all runs"
     logger.info("=" * 60)
     logger.info(f"Evaluation batch — {mode_name}")
+    logger.info(f"Split:     {args.split}")
+    logger.info(f"Data dir:  {data_dir}")
     logger.info(f"Timestamp: {timestamp}")
     logger.info(f"Log file:  {log_file}")
     logger.info(f"Device:    {args.device or 'auto'}")
     logger.info(f"Checkpoint: {args.checkpoint}")
-    logger.info(f"Test dir:  {args.test_dir}")
+    # logger.info(f"Test dir:  {args.test_dir}") (Abandoned)
     logger.info(f"Force:     {args.force}")
     logger.info(f"Found {len(run_dirs)} run(s)")
     logger.info("=" * 60)
@@ -164,8 +175,8 @@ def main() -> int:
         logger.info(f"[{i}/{len(run_dirs)}] {name}")
 
         # Skip if already evaluated (unless --force)
-        if not args.force and _is_already_evaluated(run_dir):
-            logger.info(f"  ⏭️  Already evaluated — skipping (use --force to redo)")
+        if not args.force and _is_already_evaluated(run_dir, split=args.split):
+            logger.info(f"  ⏭️  Already evaluated on '{args.split}' — skipping (use --force to redo)")
             skipped.append(name)
             continue
 
@@ -175,8 +186,9 @@ def main() -> int:
                 run_dir=run_dir,
                 device=args.device,
                 checkpoint_name=args.checkpoint,
-                test_data_dir=args.test_dir,
+                test_data_dir=data_dir,
                 save=True,
+                output_prefix=args.split
             )
 
             results.append({
@@ -197,8 +209,9 @@ def main() -> int:
     logger.info(f"\n{'=' * 60}")
     logger.info("📊 Evaluation Summary")
     logger.info(f"{'=' * 60}")
+    logger.info(f"  📂 Split:       {args.split}")
     logger.info(f"  ✅ Evaluated: {len(results)}")
-    logger.info(f"  ⏭️  Skipped:   {len(skipped)}")
+    logger.info(f"  ⏭️ Skipped:   {len(skipped)}")
     logger.info(f"  ❌ Failed:    {len(failed)}")
 
     if results:
@@ -230,7 +243,7 @@ def main() -> int:
     if failed:
         logger.info("❌ Evaluation completed with failures")
     else:
-        logger.info("✅ Evaluation complete")
+        logger.info(f"✅ Evaluation complete ({args.split})")
     logger.info(f"Log: {log_file}")
     logger.info("=" * 60)
 
